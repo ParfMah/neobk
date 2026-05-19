@@ -1,0 +1,206 @@
+/* ══════════════════════════════════════════════════════════════
+   NEOBANK — VISUAL ENHANCEMENTS v3.0 (clean & safe)
+   Règles purement additives — aucune interférence avec le layout
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── RENDU DES POLICES ────────────────────────────────────── */
+* { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* ─── TOKENS COULEURS ADDITIONNELS ────────────────────────── */
+:root {
+  --grad-gold:   linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+  --grad-green:  linear-gradient(135deg, #10b981 0%, #00d4ff 100%);
+  --grad-violet: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+  --grad-warm:   linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
+}
+
+/* ─── TEXTES GRADIENT MULTI-COULEURS ───────────────────────── */
+.text-gradient        { background: linear-gradient(135deg,#00d4ff,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.text-gradient-gold   { background: var(--grad-gold);   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.text-gradient-green  { background: var(--grad-green);  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.text-gradient-violet { background: var(--grad-violet); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.text-gradient-warm   { background: var(--grad-warm);   -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+/* ─── BADGES COLORÉS ───────────────────────────────────────── */
+.nb-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 14px; border-radius:999px; font-size:.72rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+.nb-badge-cyan   { background:rgba(0,212,255,0.1);  border:1px solid rgba(0,212,255,0.25); color:#00d4ff; }
+.nb-badge-gold   { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); color:#fbbf24; }
+.nb-badge-green  { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#34d399; }
+.nb-badge-violet { background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.3); color:#a78bfa; }
+
+/* ─── DIVIDERS DÉCORATIFS ──────────────────────────────────── */
+.nb-divider      { height:1px; background:linear-gradient(90deg,transparent,rgba(0,212,255,.25),rgba(124,58,237,.2),transparent); }
+.nb-divider-warm { background:linear-gradient(90deg,transparent,rgba(245,158,11,.3),rgba(239,68,68,.2),transparent); }
+
+/* ─── BOUTONS — AMÉLIORATIONS VISUELLES ────────────────────── */
+.btn-primary { position:relative; overflow:hidden; letter-spacing:.02em; transition:all .25s cubic-bezier(.4,0,.2,1) !important; }
+.btn-primary::after { content:''; position:absolute; top:0; left:-100%; width:200%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent); transition:left .5s ease; }
+.btn-primary:hover::after { left:100%; }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,212,255,.35) !important; }
+.btn-outline:hover { background:rgba(0,212,255,.08) !important; border-color:rgba(0,212,255,.35) !important; color:var(--color-accent) !important; transform:translateY(-1px); }
+
+/* ─── FEATURE CARDS — HOVER ENRICHI ───────────────────────── */
+.feature-card {
+  transition: box-shadow .4s ease, border-color .4s ease, background .4s ease;
+}
+.feature-card:hover {
+  box-shadow: 0 0 28px rgba(0,212,255,.12), 0 8px 32px rgba(0,0,0,.25);
+  border-color: rgba(0,212,255,.2);
+  background: rgba(21,29,46,.9);
+}
+.feature-icon { transition: transform .4s ease; }
+.feature-card:hover .feature-icon { transform: scale(1.08); }
+
+/* ─── SECTION TAG AMÉLIORÉ ─────────────────────────────────── */
+.section-tag { box-shadow:0 0 14px rgba(0,212,255,.1); }
+.section-label { box-shadow:0 0 12px rgba(0,212,255,.08); }
+.footer-col h4 { background:linear-gradient(135deg,#00d4ff,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.nav-links a:hover { color:var(--color-accent) !important; }
+::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#080c14; } ::-webkit-scrollbar-thumb { background:rgba(0,212,255,.2); border-radius:3px; }
+
+/* ══════════════════════════════════════════════════════════════
+   IMAGES DE FOND — Zones spécifiques
+   Images Unsplash CDN · WebP · Overlay sombre pour lisibilité
+   ══════════════════════════════════════════════════════════════ */
+
+/* ─── HERO PAGE D'ACCUEIL ──────────────────────────────────── */
+.hero {
+  background-image:
+    linear-gradient(160deg, rgba(8,12,20,.93) 0%, rgba(10,16,36,.82) 40%, rgba(20,10,45,.88) 80%, rgba(8,12,20,.96) 100%),
+    url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1920&q=65&fm=webp&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center bottom;
+}
+
+/* ─── SECTION FEATURES (page d'accueil) ───────────────────── */
+section.features {
+  background-image:
+    linear-gradient(180deg, rgba(8,12,20,.97) 0%, rgba(11,17,36,.94) 50%, rgba(8,12,20,.97) 100%),
+    url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+}
+
+/* ─── PAGES SECONDAIRES — HERO BANDEAU ─────────────────────── */
+.page-hero {
+  background-image:
+    linear-gradient(150deg, rgba(8,12,20,.94) 0%, rgba(14,20,50,.85) 50%, rgba(8,12,20,.93) 100%),
+    url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center 60%;
+}
+
+/* ─── SECTIONS THÉMATIQUES ─────────────────────────────────── */
+.nb-img-loan {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.88) 0%, rgba(15,23,42,.82) 50%, rgba(8,12,20,.90) 100%),
+    url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center; position:relative;
+}
+.nb-img-success {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.85) 0%, rgba(12,18,35,.80) 40%, rgba(20,10,40,.87) 100%),
+    url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center 35%; position:relative;
+}
+.nb-img-family {
+  background-image:
+    linear-gradient(160deg, rgba(8,12,20,.87) 0%, rgba(10,20,40,.80) 50%, rgba(15,12,30,.88) 100%),
+    url('https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center; position:relative;
+}
+.nb-img-finance {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.90) 0%, rgba(14,20,42,.83) 60%, rgba(8,12,20,.90) 100%),
+    url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center 40%; position:relative;
+}
+.nb-img-security {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.88) 0%, rgba(6,15,30,.83) 50%, rgba(10,8,25,.90) 100%),
+    url('https://images.unsplash.com/photo-1614064641938-2cd2dd21d5a3?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center; position:relative;
+}
+.nb-img-pricing {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.90) 0%, rgba(15,18,40,.83) 60%, rgba(8,12,20,.92) 100%),
+    url('https://images.unsplash.com/photo-1579621970795-87facc2f976d?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center 30%; position:relative;
+}
+.nb-img-support {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.87) 0%, rgba(12,20,45,.80) 50%, rgba(8,12,20,.90) 100%),
+    url('https://images.unsplash.com/photo-1521791055366-0d553872952f?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center; position:relative;
+}
+.nb-img-features {
+  background-image:
+    linear-gradient(135deg, rgba(8,12,20,.89) 0%, rgba(10,18,42,.82) 50%, rgba(8,12,20,.91) 100%),
+    url('https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1440&q=65&fm=webp&auto=format&fit=crop');
+  background-size:cover; background-position:center; position:relative;
+}
+
+/* Ligne lumineuse haut section */
+.nb-img-loan::before, .nb-img-success::before, .nb-img-family::before,
+.nb-img-finance::before, .nb-img-security::before, .nb-img-pricing::before,
+.nb-img-support::before, .nb-img-features::before {
+  content:''; position:absolute; top:0; left:10%; right:10%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.35),transparent);
+  pointer-events:none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COMPOSANTS SOCIAL PROOF / FAMILLE / LOAN INFO
+   ══════════════════════════════════════════════════════════════ */
+
+/* Social proof section */
+.nb-proof-section { padding:80px 0; }
+.nb-proof-grid { display:grid; grid-template-columns:repeat(4,1fr); max-width:900px; margin:0 auto var(--space-3xl,64px); }
+.nb-proof-item { text-align:center; padding:28px 20px; border-right:1px solid rgba(255,255,255,.07); }
+.nb-proof-item:last-child { border-right:none; }
+.nb-proof-num { font-family:'Space Grotesk',sans-serif; font-size:clamp(2rem,4vw,2.8rem); font-weight:800; display:block; margin-bottom:6px; line-height:1; }
+.nb-proof-lbl { font-size:.75rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.08em; }
+
+/* Témoignages */
+.nb-testimonials { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:1100px; margin:0 auto; padding:0 var(--space-2xl,48px); }
+.nb-testimonial { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); backdrop-filter:blur(12px); border-radius:20px; padding:28px; position:relative; transition:transform .25s ease, border-color .25s ease; }
+.nb-testimonial:hover { transform:translateY(-4px); border-color:rgba(0,212,255,.18); }
+.nb-testimonial::before { content:'"'; position:absolute; top:12px; left:18px; font-size:3.5rem; line-height:1; font-family:'Space Grotesk',sans-serif; font-weight:800; background:linear-gradient(135deg,#00d4ff,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; opacity:.5; }
+.nb-testimonial-text { font-size:.88rem; line-height:1.75; color:rgba(240,244,255,.8); margin-bottom:20px; padding-top:28px; }
+.nb-testimonial-author { display:flex; align-items:center; gap:12px; }
+.nb-testimonial-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem; flex-shrink:0; }
+.nb-testimonial-name { font-size:.85rem; font-weight:700; margin-bottom:2px; }
+.nb-testimonial-role { font-size:.72rem; color:rgba(255,255,255,.4); }
+.nb-stars { color:#f59e0b; font-size:.75rem; margin-bottom:4px; }
+
+/* Section famille */
+.nb-family-section { padding:80px 0; }
+.nb-family-inner { max-width:1100px; margin:0 auto; padding:0 48px; display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+.nb-family-text h2 { font-family:'Space Grotesk',sans-serif; font-size:clamp(1.7rem,3.5vw,2.3rem); font-weight:800; line-height:1.2; margin-bottom:20px; }
+.nb-family-text p { color:#a0aec0; line-height:1.75; font-size:1rem; margin-bottom:14px; }
+.nb-benefit-list { list-style:none; padding:0; margin:20px 0; }
+.nb-benefit-item { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:.88rem; }
+.nb-benefit-item:last-child { border-bottom:none; }
+.nb-benefit-check { width:22px; height:22px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,#10b981,#00d4ff); display:flex; align-items:center; justify-content:center; font-size:.65rem; color:white; font-weight:800; margin-top:1px; }
+.nb-benefit-item span { color:rgba(240,244,255,.8); line-height:1.5; }
+.nb-family-visual { background:linear-gradient(135deg,rgba(0,212,255,.06),rgba(124,58,237,.06)); border:1px solid rgba(0,212,255,.12); border-radius:24px; padding:40px; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,.3); }
+.nb-family-visual-num { font-family:'Space Grotesk',sans-serif; font-size:clamp(3rem,6vw,4.5rem); font-weight:800; line-height:1; background:linear-gradient(135deg,#00d4ff,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:8px; }
+.nb-family-visual-lbl { font-size:.85rem; color:rgba(255,255,255,.5); margin-bottom:20px; }
+.nb-mini-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+.nb-mini-stat { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:14px; padding:14px 10px; text-align:center; }
+.nb-mini-stat-val { font-family:'Space Grotesk',sans-serif; font-size:1.3rem; font-weight:800; margin-bottom:2px; }
+.nb-mini-stat-lbl { font-size:.68rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:.06em; }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .nb-proof-grid     { grid-template-columns:repeat(2,1fr); }
+  .nb-proof-item:nth-child(2) { border-right:none; }
+  .nb-testimonials   { grid-template-columns:1fr; padding:0 16px; }
+  .nb-family-inner   { grid-template-columns:1fr; gap:32px; padding:0 20px; }
+  .nb-family-visual  { display:none; }
+  /* Neutraliser background-attachment sur mobile */
+  .hero, section.features, .page-hero { background-attachment:scroll !important; }
+}
+@media (max-width: 480px) {
+  .nb-proof-grid { grid-template-columns:repeat(2,1fr); }
+}
