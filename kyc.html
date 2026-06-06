@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="NeoBank — Vérification de votre identité"/>
+  <title>Vérification du compte — NeoBank</title>
+  <link rel="icon" type="image/png" href="../assets/icons/favicon.png"/>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <link rel="stylesheet" href="../css/enhancements.css"/>
+  <link rel="stylesheet" href="../css/dashboard.css"/>
+  <style>
+    /* ── Stepper ─────────────────────────────────────────── */
+    .kyc-stepper{display:flex;align-items:center;margin-bottom:32px;padding:0 4px;}
+    .kyc-step{display:flex;flex-direction:column;align-items:center;flex:1;}
+    .kyc-step-circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;border:2px solid var(--color-border,rgba(255,255,255,.12));background:transparent;color:var(--color-text-muted);transition:all .3s;}
+    .kyc-step-circle.step-done{background:var(--color-success,#10b981);border-color:var(--color-success,#10b981);color:#fff;}
+    .kyc-step-circle.step-active{background:var(--color-primary,#00d4ff);border-color:var(--color-primary,#00d4ff);color:#000;box-shadow:0 0 16px rgba(0,212,255,.3);}
+    .kyc-step-label{font-size:.7rem;margin-top:5px;color:var(--color-text-muted);text-align:center;}
+    .kyc-step-label.active{color:var(--color-primary,#00d4ff);}
+    .kyc-step-line{flex:1;height:2px;background:var(--color-border,rgba(255,255,255,.12));margin:0 4px;margin-bottom:20px;transition:background .3s;}
+    .kyc-step-line.done{background:var(--color-success,#10b981);}
+
+    /* ── Card centré ─────────────────────────────────────── */
+    .kyc-wrap{max-width:580px;margin:0 auto;padding:24px 20px 80px;}
+    .kyc-card{background:var(--color-surface,#151d2e);border:1px solid var(--color-border,rgba(255,255,255,.08));border-radius:16px;padding:32px;box-shadow:0 12px 40px rgba(0,0,0,.35);}
+    .kyc-card-icon{font-size:2.5rem;text-align:center;margin-bottom:14px;}
+    .kyc-card-title{font-size:1.2rem;font-weight:700;text-align:center;margin-bottom:6px;}
+    .kyc-card-sub{font-size:.85rem;color:var(--color-text-muted);text-align:center;margin-bottom:24px;line-height:1.7;}
+
+    /* ── OTP boxes ───────────────────────────────────────── */
+    .otp-boxes{display:flex;gap:10px;justify-content:center;margin:20px 0;}
+    .otp-box{width:50px;height:58px;border:2px solid var(--color-border,rgba(255,255,255,.12));border-radius:12px;background:var(--color-bg,#080c14);color:var(--color-text,#f0f4ff);font-size:1.5rem;font-weight:700;text-align:center;outline:none;transition:border-color .2s;caret-color:var(--color-primary,#00d4ff);}
+    .otp-box:focus{border-color:var(--color-primary,#00d4ff);}
+    .otp-box.filled{border-color:rgba(0,212,255,.4);}
+
+    /* ── Upload zones ────────────────────────────────────── */
+    .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+    .upload-zone{border:2px dashed var(--color-border,rgba(255,255,255,.12));border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:var(--color-bg,#080c14);}
+    .upload-zone:hover{border-color:var(--color-primary,#00d4ff);}
+    .upload-zone.uploaded{border-color:var(--color-success,#10b981);border-style:solid;}
+    .upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+    .upload-icon{font-size:1.6rem;margin-bottom:6px;}
+    .upload-label{font-size:.75rem;color:var(--color-text-muted);}
+    .upload-preview{width:100%;max-height:90px;object-fit:cover;border-radius:7px;margin-top:6px;}
+
+    /* ── Resend countdown ────────────────────────────────── */
+    .resend-row{text-align:center;margin-top:12px;font-size:.8rem;color:var(--color-text-muted);}
+    .resend-btn{background:none;border:none;color:var(--color-primary,#00d4ff);cursor:pointer;font-size:.8rem;text-decoration:underline;}
+    .resend-btn:disabled{color:var(--color-text-muted);text-decoration:none;cursor:not-allowed;}
+  </style>
+</head>
+<body class="dash-body">
+
+  <!-- TOPBAR minimal -->
+  <header class="dash-header" style="padding:0 24px;">
+    <div class="dash-logo">
+      <a href="../index.html">
+        <img src="../assets/icons/logo.svg" alt="NeoBank" height="32" onerror="this.style.display='none'"/>
+        <span>NeoBank</span>
+      </a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="text-muted" id="navName" style="font-size:.85rem;"></span>
+      <button class="btn btn-sm btn-outline" onclick="API.auth.logout().then(()=>window.location.href='login.html')">Déconnexion</button>
+    </div>
+  </header>
+
+  <div class="kyc-wrap">
+
+    <!-- STEPPER -->
+    <div class="kyc-stepper" id="stepper">
+      <div class="kyc-step">
+        <div class="kyc-step-circle step-active" id="sc1">1</div>
+        <div class="kyc-step-label active" id="sl1">Email</div>
+      </div>
+      <div class="kyc-step-line" id="ln1"></div>
+      <div class="kyc-step">
+        <div class="kyc-step-circle" id="sc2">2</div>
+        <div class="kyc-step-label" id="sl2">Téléphone</div>
+      </div>
+      <div class="kyc-step-line" id="ln2"></div>
+      <div class="kyc-step">
+        <div class="kyc-step-circle" id="sc3">3</div>
+        <div class="kyc-step-label" id="sl3">Identité</div>
+      </div>
+      <div class="kyc-step-line" id="ln3"></div>
+      <div class="kyc-step">
+        <div class="kyc-step-circle" id="sc4">4</div>
+        <div class="kyc-step-label" id="sl4">Validation</div>
+      </div>
+    </div>
+
+    <!-- PANE 1 : Email OTP -->
+    <div class="kyc-card" id="pane-email">
+      <div class="kyc-card-icon">📧</div>
+      <div class="kyc-card-title">Vérifiez votre adresse email</div>
+      <div class="kyc-card-sub">Un code à 6 chiffres a été envoyé à <strong id="emailDisplay" style="color:var(--color-primary,#00d4ff);">votre email</strong>. Saisissez-le pour continuer.</div>
+      <div class="alert alert-error" id="emailErr" style="display:none;"></div>
+      <div class="otp-boxes" id="emailBoxes">
+        <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+        <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+        <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+      </div>
+      <button class="btn btn-primary btn-full" id="emailBtn" onclick="verifyEmailOTP()">Vérifier mon email →</button>
+      <div class="resend-row">
+        Code non reçu ? <button class="resend-btn" id="emailResend" onclick="sendEmailOTP()">Renvoyer</button>
+        <span id="emailCountdown"></span>
+      </div>
+    </div>
+
+    <!-- PANE 2 : SMS OTP -->
+    <div class="kyc-card" id="pane-phone" style="display:none;">
+      <div class="kyc-card-icon">📱</div>
+      <div class="kyc-card-title">Vérifiez votre numéro</div>
+      <div class="kyc-card-sub">Entrez votre numéro de téléphone pour recevoir un code SMS.</div>
+      <div class="alert alert-error" id="phoneErr" style="display:none;"></div>
+      <div id="phoneInput">
+        <div class="form-group">
+          <label class="form-label">Numéro de téléphone</label>
+          <input id="phoneField" type="tel" class="form-input" placeholder="+33 6 00 00 00 00" autocomplete="tel"/>
+        </div>
+        <button class="btn btn-primary btn-full" id="sendSmsBtn" onclick="sendPhoneOTP()">Recevoir le code SMS →</button>
+      </div>
+      <div id="phoneOTP" style="display:none;">
+        <div class="alert alert-info" id="smsSentMsg" style="margin-bottom:16px;"></div>
+        <div class="otp-boxes" id="phoneBoxes">
+          <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+          <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+          <input class="otp-box" maxlength="1" inputmode="numeric"/><input class="otp-box" maxlength="1" inputmode="numeric"/>
+        </div>
+        <button class="btn btn-primary btn-full" id="phoneBtn" onclick="verifyPhoneOTP()">Vérifier mon numéro →</button>
+        <div class="resend-row">
+          <button class="resend-btn" id="phoneResend" onclick="resendPhone()">Renvoyer le SMS</button>
+          <span id="phoneCountdown"></span>
+        </div>
+        <button class="btn btn-outline btn-full" style="margin-top:8px;" onclick="changePhone()">Changer de numéro</button>
+      </div>
+    </div>
+
+    <!-- PANE 3 : KYC Documents -->
+    <div class="kyc-card" id="pane-kyc" style="display:none;">
+      <div class="kyc-card-icon">🪪</div>
+      <div class="kyc-card-title">Vérification d'identité</div>
+      <div class="kyc-card-sub">Conformément à la réglementation bancaire, nous devons vérifier votre identité. Soumettez une pièce d'identité valide et un selfie.</div>
+      <div class="alert alert-error" id="kycErr" style="display:none;"></div>
+      <div class="form-group">
+        <label class="form-label">Type de document</label>
+        <select id="docType" class="form-input" onchange="onDocTypeChange(this.value)">
+          <option value="national_id">Carte nationale d'identité</option>
+          <option value="passport">Passeport</option>
+          <option value="driver_license">Permis de conduire</option>
+          <option value="residence_permit">Titre de séjour</option>
+        </select>
+      </div>
+      <div class="upload-grid">
+        <div>
+          <label class="form-label">Recto *</label>
+          <div class="upload-zone" id="frontZone">
+            <input type="file" accept="image/*" capture="environment" onchange="handleUpload(this,'front')"/>
+            <div class="upload-icon">📷</div>
+            <div class="upload-label">Cliquer pour photographier</div>
+            <img id="frontPreview" class="upload-preview" style="display:none"/>
+          </div>
+        </div>
+        <div id="backGroup">
+          <label class="form-label">Verso</label>
+          <div class="upload-zone" id="backZone">
+            <input type="file" accept="image/*" capture="environment" onchange="handleUpload(this,'back')"/>
+            <div class="upload-icon">📷</div>
+            <div class="upload-label">Cliquer pour photographier</div>
+            <img id="backPreview" class="upload-preview" style="display:none"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Selfie avec votre pièce d'identité *</label>
+        <div class="upload-zone" id="selfieZone">
+          <input type="file" accept="image/*" capture="user" onchange="handleUpload(this,'selfie')"/>
+          <div class="upload-icon">🤳</div>
+          <div class="upload-label">Tenez votre pièce d'identité bien visible à côté de votre visage</div>
+          <img id="selfiePreview" class="upload-preview" style="display:none"/>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="kycBtn" onclick="submitKYC()">Soumettre mon dossier →</button>
+      <p style="text-align:center;font-size:.72rem;color:var(--color-text-muted);margin-top:12px;">🔒 Documents chiffrés et traités de façon confidentielle</p>
+    </div>
+
+    <!-- PANE 4a : En attente -->
+    <div class="kyc-card" id="pane-submitted" style="display:none;text-align:center;">
+      <div class="kyc-card-icon">⏳</div>
+      <div class="kyc-card-title">Dossier en cours d'examen</div>
+      <div class="kyc-card-sub">Votre dossier est en cours d'examen par notre équipe.<br/>Réponse sous <strong style="color:var(--color-primary,#00d4ff);">24 à 48 heures ouvrées</strong>.</div>
+      <a href="dashboard.html" class="btn btn-primary btn-full">Accéder à mon tableau de bord</a>
+    </div>
+
+    <!-- PANE 4b : Rejeté -->
+    <div class="kyc-card" id="pane-rejected" style="display:none;text-align:center;">
+      <div class="kyc-card-icon">❌</div>
+      <div class="kyc-card-title">Dossier non accepté</div>
+      <div class="alert alert-error" id="rejectionMsg" style="display:block;margin-bottom:16px;"></div>
+      <button class="btn btn-primary btn-full" onclick="showPane('kyc')">Resoumettre mes documents</button>
+    </div>
+
+    <!-- PANE actif -->
+    <div class="kyc-card" id="pane-active" style="display:none;text-align:center;">
+      <div class="kyc-card-icon">🎉</div>
+      <div class="kyc-card-title" style="color:var(--color-success,#10b981);">Compte entièrement vérifié !</div>
+      <div class="kyc-card-sub">Votre identité a été confirmée. Toutes les fonctionnalités NeoBank sont maintenant accessibles.</div>
+      <a href="dashboard.html" class="btn btn-primary btn-full">Accéder à mon compte →</a>
+    </div>
+
+  </div><!-- /.kyc-wrap -->
+
+  <script src="../js/security.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/api.js"></script>
+  <script>
+    if (!requireAuth()) { /* redirected */ }
+
+    const user = API.getCurrentUser();
+    if (user) document.getElementById('navName').textContent = user.firstName + ' ' + user.lastName;
+
+    const imageData = { front: null, back: null, selfie: null };
+    let resendTimers = {};
+
+    // ── INIT ──────────────────────────────────────────────────
+    (async function init() {
+      try {
+        const data = await API.verification.getStatus();
+        applyStatus(data.status, data);
+        if (data.user?.email) document.getElementById('emailDisplay').textContent = data.user.email;
+        // Envoyer OTP email automatiquement si en étape 1
+        if (data.status === 'pending_email') sendEmailOTP();
+      } catch(e) {
+        const vs = user?.verificationStatus || 'pending_email';
+        applyStatus(vs, {});
+        if (vs === 'pending_email') sendEmailOTP();
+      }
+      setupOTP('emailBoxes');
+      setupOTP('phoneBoxes');
+    })();
+
+    function applyStatus(status, data) {
+      updateStepper(status);
+      const paneMap = {
+        pending_email: 'email', pending_phone: 'phone', pending_kyc: 'kyc',
+        kyc_submitted: 'submitted', kyc_rejected: 'rejected', active: 'active', suspended: 'active',
+      };
+      showPane(paneMap[status] || 'email');
+      if (status === 'kyc_rejected' && data.kyc?.rejectionReason) {
+        document.getElementById('rejectionMsg').textContent = 'Motif : ' + data.kyc.rejectionReason;
+      }
+    }
+
+    function showPane(name) {
+      ['email','phone','kyc','submitted','rejected','active'].forEach(p => {
+        document.getElementById('pane-'+p).style.display = 'none';
+      });
+      document.getElementById('pane-'+name).style.display = 'block';
+    }
+
+    function updateStepper(status) {
+      const steps = { pending_email:1, pending_phone:2, pending_kyc:3, kyc_submitted:4, kyc_rejected:3, active:5 };
+      const cur = steps[status] || 1;
+      for (let i = 1; i <= 4; i++) {
+        const c = document.getElementById('sc'+i);
+        const l = document.getElementById('sl'+i);
+        if (i < cur) { c.className = 'kyc-step-circle step-done'; c.textContent = '✓'; }
+        else if (i === cur) { c.className = 'kyc-step-circle step-active'; c.textContent = i; l.classList.add('active'); }
+        else { c.className = 'kyc-step-circle'; c.textContent = i; l.classList.remove('active'); }
+        if (i < 4 && document.getElementById('ln'+i)) {
+          document.getElementById('ln'+i).className = 'kyc-step-line' + (i < cur ? ' done' : '');
+        }
+      }
+    }
+
+    // ── OTP SETUP ─────────────────────────────────────────────
+    function setupOTP(containerId) {
+      const inputs = [...document.getElementById(containerId).querySelectorAll('.otp-box')];
+      inputs.forEach((inp, i) => {
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Backspace' && !inp.value && i > 0) { inputs[i-1].focus(); inputs[i-1].value = ''; }
+        });
+        inp.addEventListener('input', () => {
+          inp.value = inp.value.replace(/\D/g,'').slice(-1);
+          inp.classList.toggle('filled', !!inp.value);
+          if (inp.value && i < inputs.length-1) inputs[i+1].focus();
+        });
+        inp.addEventListener('paste', e => {
+          e.preventDefault();
+          const paste = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+          [...paste].forEach((ch,j) => { if(inputs[j]) { inputs[j].value=ch; inputs[j].classList.add('filled'); } });
+          inputs[Math.min(paste.length,5)].focus();
+        });
+      });
+    }
+
+    function getOTP(containerId) {
+      return [...document.getElementById(containerId).querySelectorAll('.otp-box')].map(i=>i.value).join('');
+    }
+    function clearOTP(containerId) {
+      [...document.getElementById(containerId).querySelectorAll('.otp-box')].forEach(i=>{i.value='';i.classList.remove('filled');});
+    }
+
+    // ── COUNTDOWN ─────────────────────────────────────────────
+    function startCountdown(cdId, btnId, secs) {
+      const cd = document.getElementById(cdId);
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      let t = secs;
+      if (resendTimers[cdId]) clearInterval(resendTimers[cdId]);
+      resendTimers[cdId] = setInterval(() => {
+        cd.textContent = ` (${--t}s)`;
+        if (t <= 0) { clearInterval(resendTimers[cdId]); cd.textContent = ''; btn.disabled = false; }
+      }, 1000);
+    }
+
+    // ── EMAIL OTP ─────────────────────────────────────────────
+    async function sendEmailOTP() {
+      try {
+        await API.verification.sendEmailOTP();
+        startCountdown('emailCountdown','emailResend',60);
+        document.getElementById('emailBoxes').querySelectorAll('.otp-box')[0].focus();
+      } catch(e) { /* ignore if already sent */ }
+    }
+
+    async function verifyEmailOTP() {
+      const code = getOTP('emailBoxes');
+      const errEl = document.getElementById('emailErr');
+      const btn   = document.getElementById('emailBtn');
+      errEl.style.display = 'none';
+      if (code.length !== 6) { errEl.textContent = 'Entrez les 6 chiffres.'; errEl.style.display='block'; return; }
+      btn.disabled = true; btn.textContent = 'Vérification…';
+      try {
+        await API.verification.verifyEmailOTP(code);
+        clearOTP('emailBoxes');
+        updateStepper('pending_phone');
+        showPane('phone');
+        typeof showToast === 'function' && showToast('Email vérifié ✓', 'success');
+      } catch(e) {
+        errEl.textContent = e.message || 'Code incorrect.';
+        errEl.style.display = 'block';
+        clearOTP('emailBoxes');
+        document.getElementById('emailBoxes').querySelectorAll('.otp-box')[0].focus();
+      } finally { btn.disabled = false; btn.textContent = 'Vérifier mon email →'; }
+    }
+
+    // ── PHONE OTP ─────────────────────────────────────────────
+    async function sendPhoneOTP() {
+      const phone = document.getElementById('phoneField').value.trim();
+      const errEl = document.getElementById('phoneErr');
+      const btn   = document.getElementById('sendSmsBtn');
+      errEl.style.display = 'none';
+      if (!phone) { errEl.textContent = 'Entrez votre numéro.'; errEl.style.display='block'; return; }
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      try {
+        const data = await API.verification.sendPhoneOTP(phone);
+        document.getElementById('smsSentMsg').textContent = '📱 SMS envoyé au ' + (data.phone || phone);
+        document.getElementById('phoneInput').style.display = 'none';
+        document.getElementById('phoneOTP').style.display   = 'block';
+        setupOTP('phoneBoxes');
+        document.getElementById('phoneBoxes').querySelectorAll('.otp-box')[0].focus();
+        startCountdown('phoneCountdown','phoneResend',60);
+      } catch(e) {
+        errEl.textContent = e.message || 'Erreur envoi SMS.';
+        errEl.style.display = 'block';
+      } finally { btn.disabled = false; btn.textContent = 'Recevoir le code SMS →'; }
+    }
+
+    async function resendPhone() {
+      const btn = document.getElementById('phoneResend');
+      btn.disabled = true;
+      try { await API.verification.sendPhoneOTP(); startCountdown('phoneCountdown','phoneResend',60); } catch {}
+    }
+
+    function changePhone() {
+      document.getElementById('phoneInput').style.display = 'block';
+      document.getElementById('phoneOTP').style.display   = 'none';
+      clearOTP('phoneBoxes');
+      document.getElementById('phoneField').value = '';
+    }
+
+    async function verifyPhoneOTP() {
+      const code = getOTP('phoneBoxes');
+      const errEl = document.getElementById('phoneErr');
+      const btn   = document.getElementById('phoneBtn');
+      errEl.style.display = 'none';
+      if (code.length !== 6) { errEl.textContent = 'Entrez les 6 chiffres.'; errEl.style.display='block'; return; }
+      btn.disabled = true; btn.textContent = 'Vérification…';
+      try {
+        await API.verification.verifyPhoneOTP(code);
+        clearOTP('phoneBoxes');
+        updateStepper('pending_kyc');
+        showPane('kyc');
+        typeof showToast === 'function' && showToast('Téléphone vérifié ✓', 'success');
+      } catch(e) {
+        errEl.textContent = e.message || 'Code incorrect.';
+        errEl.style.display = 'block';
+        clearOTP('phoneBoxes');
+        document.getElementById('phoneBoxes').querySelectorAll('.otp-box')[0].focus();
+      } finally { btn.disabled = false; btn.textContent = 'Vérifier mon numéro →'; }
+    }
+
+    // ── KYC UPLOAD ────────────────────────────────────────────
+    function onDocTypeChange(type) {
+      document.getElementById('backGroup').style.display = type === 'passport' ? 'none' : 'block';
+    }
+
+    function handleUpload(input, key) {
+      const file = input.files[0];
+      if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const MAX = 1200; let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) { if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+        const c = document.createElement('canvas'); c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        const b64 = c.toDataURL('image/jpeg', 0.78);
+        imageData[key] = b64;
+        const preview = document.getElementById(key+'Preview');
+        const zone    = document.getElementById(key+'Zone');
+        preview.src = b64; preview.style.display = 'block';
+        zone.classList.add('uploaded');
+        zone.querySelector('.upload-icon').style.display  = 'none';
+        zone.querySelector('.upload-label').style.display = 'none';
+      };
+      img.src = url;
+    }
+
+    async function submitKYC() {
+      const errEl = document.getElementById('kycErr');
+      const btn   = document.getElementById('kycBtn');
+      errEl.style.display = 'none';
+      if (!imageData.front)  { errEl.textContent = 'Photo recto obligatoire.';  errEl.style.display='block'; return; }
+      if (!imageData.selfie) { errEl.textContent = 'Selfie obligatoire.'; errEl.style.display='block'; return; }
+      btn.disabled = true; btn.textContent = 'Envoi du dossier…';
+      try {
+        await API.verification.submitKYC({
+          documentType:   document.getElementById('docType').value,
+          frontImage:     imageData.front,
+          backImage:      imageData.back || undefined,
+          selfieImage:    imageData.selfie,
+        });
+        updateStepper('kyc_submitted');
+        showPane('submitted');
+      } catch(e) {
+        errEl.textContent = e.message || 'Erreur. Réessayez.';
+        errEl.style.display = 'block';
+      } finally { btn.disabled = false; btn.textContent = 'Soumettre mon dossier →'; }
+    }
+  </script>
+</body>
+</html>

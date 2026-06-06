@@ -1,0 +1,95 @@
+# 📦 NeoBank — Intégration des fichiers manquants
+
+## Ce qui est fourni
+
+```
+neobk-additions/
+├── js/
+│   └── api.js               ← Remplace / crée js/api.js dans votre repo
+├── forgot-password.html     ← À placer au même niveau que login.html
+├── reset-password.html      ← À placer au même niveau que login.html
+├── kyc.html                 ← À placer au même niveau que dashboard.html
+└── README-INTEGRATION.md
+```
+
+---
+
+## 🔧 Étape 1 — Configurer l'URL backend
+
+Ouvrez **`js/api.js`** et remplacez la première ligne :
+
+```javascript
+const API_BASE = 'https://neobank-backend-n749.onrender.com/api/v1';
+```
+
+Par l'URL de votre backend Render :
+
+```javascript
+const API_BASE = 'https://VOTRE-BACKEND.onrender.com/api/v1';
+```
+
+---
+
+## 📂 Étape 2 — Placer les fichiers dans votre repo
+
+Selon l'emplacement de vos pages `login.html`, `dashboard.html`, `admin.html` :
+
+### Si vos pages app sont dans `/app/` :
+```
+votre-repo/
+├── app/
+│   ├── forgot-password.html   ← ici
+│   ├── reset-password.html    ← ici
+│   ├── kyc.html               ← ici
+│   ├── login.html             (existant)
+│   ├── dashboard.html         (existant)
+│   └── ...
+├── js/
+│   └── api.js                 ← ici (remplace l'existant)
+```
+
+### Si vos pages sont à la racine :
+```
+votre-repo/
+├── forgot-password.html       ← ici
+├── reset-password.html        ← ici
+├── kyc.html                   ← ici
+├── login.html                 (existant)
+├── js/
+│   └── api.js                 ← ici (remplace l'existant)
+```
+
+---
+
+## 🔗 Étape 3 — Liens à mettre à jour dans vos pages existantes
+
+Dans **`login.html`**, vérifiez que le lien "Mot de passe oublié" pointe vers :
+```html
+<a href="forgot-password.html">Mot de passe oublié ?</a>
+```
+
+Après connexion/inscription réussie, les pages `login.html` et `register.html` doivent rediriger vers `kyc.html` si le statut n'est pas `active`, sinon vers `dashboard.html`. Ce comportement est géré automatiquement par `js/api.js`.
+
+---
+
+## ⚙️ Étape 4 — Variables d'environnement backend (Render)
+
+Ajoutez sur Render si pas déjà fait :
+```
+TWILIO_ACCOUNT_SID=ACxxxxxxx
+TWILIO_AUTH_TOKEN=xxxxxxx
+TWILIO_PHONE_NUMBER=+33XXXXXXXXX
+```
+
+---
+
+## ✅ Checklist finale
+
+- [ ] `API_BASE` dans `js/api.js` pointe vers votre backend Render
+- [ ] `js/api.js` uploadé dans le bon dossier du repo
+- [ ] `forgot-password.html` au même niveau que `login.html`
+- [ ] `reset-password.html` au même niveau que `login.html`
+- [ ] `kyc.html` au même niveau que `dashboard.html`
+- [ ] Lien "Mot de passe oublié" dans `login.html` mis à jour
+- [ ] Backend Render redéployé avec le nouveau code
+- [ ] `node scripts/seed-admin.js` exécuté pour créer le compte admin
